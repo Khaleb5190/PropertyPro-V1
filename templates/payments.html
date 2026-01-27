@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+
+{% block title %}Payments{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col">
+            <h2><i class="bi bi-cash-coin"></i> Payments Management</h2>
+            <p class="text-muted">Track and manage rent payments</p>
+        </div>
+        <div class="col-auto">
+            {% if session.role == 'Manager' %}
+            <a href="{{ url_for('record_payment') }}" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Record Payment
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Filter Section -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">Status</label>
+                    <select class="form-select" id="statusFilter">
+                        <option value="">All Statuses</option>
+                        <option value="Completed">Completed</option>
+                        <option value="Pending">Pending</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Date From</label>
+                    <input type="date" class="form-control" id="dateFrom">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Date To</label>
+                    <input type="date" class="form-control" id="dateTo">
+                </div>
+                <div class="col-md-3 d-flex align-items-end">
+                    <button class="btn btn-outline-primary me-2">
+                        <i class="bi bi-funnel"></i> Apply
+                    </button>
+                    <button class="btn btn-outline-secondary">
+                        <i class="bi bi-x-circle"></i> Clear
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payments Table -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-0 py-3">
+            <div class="row align-items-center">
+                <div class="col">
+                    <h5 class="mb-0">Payment Records</h5>
+                </div>
+                <div class="col-auto">
+                    <button class="btn btn-sm btn-outline-success" data-export-csv="paymentsTable">
+                        <i class="bi bi-download"></i> Export CSV
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover" id="paymentsTable">
+                    <thead>
+                        <tr>
+                            <th data-sortable>Payment ID</th>
+                            <th data-sortable>Tenant</th>
+                            <th data-sortable>Amount</th>
+                            <th data-sortable>Date</th>
+                            <th>M-Pesa Code</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for payment in payments %}
+                        <tr>
+                            <td><strong>#{{ payment.id }}</strong></td>
+                            <td>{{ payment.tenant }}</td>
+                            <td><strong>KES {{ "{:,.0f}".format(payment.amount) }}</strong></td>
+                            <td>{{ payment.date }}</td>
+                            <td>
+                                {% if payment.mpesa_code %}
+                                <code>{{ payment.mpesa_code }}</code>
+                                <button class="btn btn-sm btn-link p-0 ms-1" 
+                                        data-copy="{{ payment.mpesa_code }}"
+                                        data-bs-toggle="tooltip" 
+                                        title="Copy code">
+                                    <i class="bi bi-clipboard"></i>
+                                </button>
+                                {% else %}
+                                <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="badge 
+                                    {% if payment.status == 'Completed' %}bg-success
+                                    {% else %}bg-warning text-dark{% endif %}">
+                                    <i class="bi 
+                                        {% if payment.status == 'Completed' %}bi-check-circle
+                                        {% else %}bi-clock{% endif %}"></i>
+                                    {{ payment.status }}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="btn-group" role="group">
+                                    <button class="btn btn-sm btn-outline-primary" 
+                                            data-bs-toggle="modal" 
+                                            data-bs-target="#viewPaymentModal">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                    {% if payment.status == 'Completed' %}
+                                    <button class="btn btn-sm btn-outline-success">
+                                        <i class="bi bi-receipt"></i>
+                                    </button>
+                                    {% endif %}
+                                    {% if session.role == 'Manager' %}
+                                    <button class="btn btn-sm btn-outline-secondary">
+                                        <i class="bi bi-pencil"></i>
+                                    </button>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr class="table-light">
+                            <td colspan="2"><strong>Total</strong></td>
+                            <td colspan="5">
+                                <strong>KES {{ "{:,.0f}".format(payments|sum(attribute='amount')) }}</strong>
+                            </td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- View Payment Modal -->
+<div class="modal fade" id="viewPaymentModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-receipt"></i> Payment Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="text-muted small">Payment ID</label>
+                        <p class="fw-bold">#12345</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="text-muted small">Date</label>
+                        <p class="fw-bold">January 5, 2026</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="text-muted small">Tenant</label>
+                        <p class="fw-bold">John Doe</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="text-muted small">Unit</label>
+                        <p class="fw-bold">A101</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="text-muted small">Amount</label>
+                        <p class="fw-bold text-success">KES 45,000</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="text-muted small">M-Pesa Code</label>
+                        <p class="fw-bold">QA12BC3456</p>
+                    </div>
+                    <div class="col-12">
+                        <label class="text-muted small">Status</label>
+                        <p><span class="badge bg-success">Completed</span></p>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-success">
+                    <i class="bi bi-download"></i> Download Receipt
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

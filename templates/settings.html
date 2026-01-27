@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}Settings{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-lg-3 mb-4">
+            <!-- Settings Navigation -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h5 class="mb-3">Settings</h5>
+                    <div class="list-group list-group-flush">
+                        <a href="#general" class="list-group-item list-group-item-action active">
+                            <i class="bi bi-gear"></i> General
+                        </a>
+                        <a href="#notifications" class="list-group-item list-group-item-action">
+                            <i class="bi bi-bell"></i> Notifications
+                        </a>
+                        <a href="#security" class="list-group-item list-group-item-action">
+                            <i class="bi bi-shield-lock"></i> Security
+                        </a>
+                        <a href="#billing" class="list-group-item list-group-item-action">
+                            <i class="bi bi-credit-card"></i> Billing
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-9">
+            <!-- General Settings -->
+            <div class="card border-0 shadow-sm mb-4" id="general">
+                <div class="card-header bg-white border-0 py-3">
+                    <h5 class="mb-0"><i class="bi bi-gear"></i> General Settings</h5>
+                </div>
+                <div class="card-body">
+                    <form>
+                        <div class="mb-3">
+                            <label class="form-label">System Name</label>
+                            <input type="text" class="form-control" value="PropertyPro">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Time Zone</label>
+                            <select class="form-select">
+                                <option>Africa/Nairobi (UTC+3)</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Currency</label>
+                            <select class="form-select">
+                                <option>KES - Kenyan Shilling</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> Save Changes
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Notification Settings -->
+            <div class="card border-0 shadow-sm mb-4" id="notifications">
+                <div class="card-header bg-white border-0 py-3">
+                    <h5 class="mb-0"><i class="bi bi-bell"></i> Notification Preferences</h5>
+                </div>
+                <div class="card-body">
+                    <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" type="checkbox" id="emailNotif" checked>
+                        <label class="form-check-label" for="emailNotif">
+                            Email Notifications
+                        </label>
+                    </div>
+                    <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" type="checkbox" id="smsNotif" checked>
+                        <label class="form-check-label" for="smsNotif">
+                            SMS Notifications
+                        </label>
+                    </div>
+                    <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" type="checkbox" id="paymentNotif" checked>
+                        <label class="form-check-label" for="paymentNotif">
+                            Payment Reminders
+                        </label>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-circle"></i> Save Preferences
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

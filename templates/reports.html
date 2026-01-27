@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+
+{% block title %}Reports{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col">
+            <h2><i class="bi bi-file-earmark-bar-graph"></i> Reports & Analytics</h2>
+            <p class="text-muted">Generate comprehensive property reports</p>
+        </div>
+    </div>
+
+    <!-- Report Types -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm report-card">
+                <div class="card-body text-center py-5">
+                    <i class="bi bi-currency-dollar display-3 text-success mb-3"></i>
+                    <h4>Income Report</h4>
+                    <p class="text-muted">Revenue and collections summary</p>
+                    <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#incomeReportModal">
+                        <i class="bi bi-file-earmark-pdf"></i> Generate
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm report-card">
+                <div class="card-body text-center py-5">
+                    <i class="bi bi-house-check display-3 text-info mb-3"></i>
+                    <h4>Occupancy Report</h4>
+                    <p class="text-muted">Unit status and vacancy analysis</p>
+                    <button class="btn btn-info" data-bs-toggle="modal" data-bs-target="#occupancyReportModal">
+                        <i class="bi bi-file-earmark-pdf"></i> Generate
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm report-card">
+                <div class="card-body text-center py-5">
+                    <i class="bi bi-wallet2 display-3 text-warning mb-3"></i>
+                    <h4>Arrears Report</h4>
+                    <p class="text-muted">Outstanding payments analysis</p>
+                    <button class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#arrearsReportModal">
+                        <i class="bi bi-file-earmark-pdf"></i> Generate
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm report-card">
+                <div class="card-body text-center py-5">
+                    <i class="bi bi-tools display-3 text-danger mb-3"></i>
+                    <h4>Maintenance Report</h4>
+                    <p class="text-muted">Service requests and costs</p>
+                    <button class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#maintenanceReportModal">
+                        <i class="bi bi-file-earmark-pdf"></i> Generate
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm report-card">
+                <div class="card-body text-center py-5">
+                    <i class="bi bi-cash-stack display-3 text-primary mb-3"></i>
+                    <h4>Owner Statement</h4>
+                    <p class="text-muted">Comprehensive financial statement</p>
+                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#ownerStatementModal">
+                        <i class="bi bi-file-earmark-pdf"></i> Generate
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm report-card">
+                <div class="card-body text-center py-5">
+                    <i class="bi bi-graph-up display-3 text-secondary mb-3"></i>
+                    <h4>Custom Report</h4>
+                    <p class="text-muted">Build your own report</p>
+                    <button class="btn btn-secondary" data-bs-toggle="modal" data-bs-target="#customReportModal">
+                        <i class="bi bi-gear"></i> Configure
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Reports -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-0 py-3">
+            <h5 class="mb-0"><i class="bi bi-clock-history"></i> Recent Reports</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Report Name</th>
+                            <th>Type</th>
+                            <th>Generated</th>
+                            <th>Period</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>January Income Report</strong></td>
+                            <td><span class="badge bg-success">Income</span></td>
+                            <td>Jan 25, 2026</td>
+                            <td>Jan 1-31, 2026</td>
+                            <td>
+                                <button class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-download"></i> Download
+                                </button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>Q4 2025 Owner Statement</strong></td>
+                            <td><span class="badge bg-primary">Statement</span></td>
+                            <td>Jan 15, 2026</td>
+                            <td>Oct-Dec, 2025</td>
+                            <td>
+                                <button class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-download"></i> Download
+                                </button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Income Report Modal -->
+<div class="modal fade" id="incomeReportModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Generate Income Report</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form>
+                    <div class="mb-3">
+                        <label class="form-label">Property</label>
+                        <select class="form-select">
+                            <option value="">All Properties</option>
+                            {% for property in properties %}
+                            <option value="{{ property.id }}">{{ property.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Date From</label>
+                        <input type="date" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Date To</label>
+                        <input type="date" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Format</label>
+                        <select class="form-select">
+                            <option value="pdf">PDF</option>
+                            <option value="csv">CSV</option>
+                            <option value="excel">Excel</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-success">
+                    <i class="bi bi-file-earmark-pdf"></i> Generate Report
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .report-card {
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+    
+    .report-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 15px 30px rgba(0,0,0,0.2) !important;
+    }
+</style>
+{% endblock %}

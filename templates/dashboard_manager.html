@@ -1,0 +1,329 @@
+{% extends "base.html" %}
+
+{% block title %}Manager Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col">
+            <h2><i class="bi bi-speedometer2"></i> Manager Dashboard</h2>
+            <p class="text-muted">Overview of your property management operations</p>
+        </div>
+        <div class="col-auto">
+            <span class="badge bg-success fs-6">
+                <i class="bi bi-clock"></i> Last updated: {{ now().strftime('%H:%M') }}
+            </span>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1">Total Revenue</p>
+                            <h3 class="mb-0">KES {{ "{:,.0f}".format(stats.total_revenue) }}</h3>
+                            <small class="text-success">
+                                <i class="bi bi-arrow-up"></i> +12.5% from last month
+                            </small>
+                        </div>
+                        <div class="stat-icon bg-success">
+                            <i class="bi bi-currency-dollar"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1">Occupancy Rate</p>
+                            <h3 class="mb-0">{{ "%.1f"|format(stats.occupancy_rate) }}%</h3>
+                            <small class="text-info">
+                                <i class="bi bi-info-circle"></i> Target: 95%
+                            </small>
+                        </div>
+                        <div class="stat-icon bg-info">
+                            <i class="bi bi-house-check"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1">Pending Payments</p>
+                            <h3 class="mb-0">{{ stats.pending_payments }}</h3>
+                            <small class="text-warning">
+                                <i class="bi bi-exclamation-triangle"></i> Requires attention
+                            </small>
+                        </div>
+                        <div class="stat-icon bg-warning">
+                            <i class="bi bi-clock-history"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1">Open Tickets</p>
+                            <h3 class="mb-0">{{ stats.open_maintenance }}</h3>
+                            <small class="text-danger">
+                                <i class="bi bi-tools"></i> Active requests
+                            </small>
+                        </div>
+                        <div class="stat-icon bg-danger">
+                            <i class="bi bi-wrench"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Properties Overview -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white border-0 py-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0"><i class="bi bi-buildings"></i> Properties Overview</h5>
+                        <a href="{{ url_for('properties') }}" class="btn btn-sm btn-outline-primary">
+                            View All <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Property Name</th>
+                                    <th>Location</th>
+                                    <th>Total Units</th>
+                                    <th>Occupied</th>
+                                    <th>Occupancy</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for property in properties %}
+                                <tr>
+                                    <td><strong>{{ property.name }}</strong></td>
+                                    <td>{{ property.location }}</td>
+                                    <td>{{ property.total_units }}</td>
+                                    <td>{{ property.occupied }}</td>
+                                    <td>
+                                        <div class="progress" style="height: 20px;">
+                                            {% set occupancy = (property.occupied / property.total_units * 100) | int %}
+                                            <div class="progress-bar 
+                                                {% if occupancy >= 90 %}bg-success
+                                                {% elif occupancy >= 70 %}bg-info
+                                                {% else %}bg-warning{% endif %}" 
+                                                role="progressbar" 
+                                                style="width: {{ occupancy }}%">
+                                                {{ occupancy }}%
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white border-0 py-3">
+                    <h5 class="mb-0"><i class="bi bi-activity"></i> Recent Activity</h5>
+                </div>
+                <div class="card-body">
+                    <div class="activity-feed">
+                        <div class="activity-item">
+                            <i class="bi bi-cash text-success"></i>
+                            <div>
+                                <strong>Payment Received</strong>
+                                <p class="mb-0 text-muted small">John Doe paid KES 45,000</p>
+                                <small class="text-muted">2 hours ago</small>
+                            </div>
+                        </div>
+                        <div class="activity-item">
+                            <i class="bi bi-wrench text-warning"></i>
+                            <div>
+                                <strong>Maintenance Request</strong>
+                                <p class="mb-0 text-muted small">Unit A102 - Broken window</p>
+                                <small class="text-muted">5 hours ago</small>
+                            </div>
+                        </div>
+                        <div class="activity-item">
+                            <i class="bi bi-person-plus text-info"></i>
+                            <div>
+                                <strong>New Tenant</strong>
+                                <p class="mb-0 text-muted small">Sarah Johnson added to Unit B201</p>
+                                <small class="text-muted">1 day ago</small>
+                            </div>
+                        </div>
+                        <div class="activity-item">
+                            <i class="bi bi-bell text-primary"></i>
+                            <div>
+                                <strong>Rent Reminder Sent</strong>
+                                <p class="mb-0 text-muted small">15 tenants notified</p>
+                                <small class="text-muted">2 days ago</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Payments & Maintenance -->
+    <div class="row g-4 mt-1">
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0 py-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0"><i class="bi bi-cash-coin"></i> Recent Payments</h5>
+                        <a href="{{ url_for('payments') }}" class="btn btn-sm btn-outline-primary">
+                            View All
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Tenant</th>
+                                    <th>Amount</th>
+                                    <th>Date</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for payment in recent_payments %}
+                                <tr>
+                                    <td>{{ payment.tenant }}</td>
+                                    <td>KES {{ "{:,.0f}".format(payment.amount) }}</td>
+                                    <td>{{ payment.date }}</td>
+                                    <td>
+                                        <span class="badge 
+                                            {% if payment.status == 'Completed' %}bg-success
+                                            {% else %}bg-warning{% endif %}">
+                                            {{ payment.status }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0 py-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0"><i class="bi bi-tools"></i> Active Maintenance</h5>
+                        <a href="{{ url_for('maintenance') }}" class="btn btn-sm btn-outline-primary">
+                            View All
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Unit</th>
+                                    <th>Issue</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for ticket in maintenance %}
+                                <tr>
+                                    <td><strong>{{ ticket.unit }}</strong></td>
+                                    <td>{{ ticket.description[:30] }}...</td>
+                                    <td>
+                                        <span class="badge 
+                                            {% if ticket.status == 'Open' %}bg-danger
+                                            {% elif ticket.status == 'In Progress' %}bg-warning
+                                            {% else %}bg-success{% endif %}">
+                                            {{ ticket.status }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <button class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-eye"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .stat-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        color: white;
+    }
+    
+    .activity-feed .activity-item {
+        display: flex;
+        gap: 15px;
+        padding: 15px 0;
+        border-bottom: 1px solid #f0f0f0;
+    }
+    
+    .activity-feed .activity-item:last-child {
+        border-bottom: none;
+    }
+    
+    .activity-feed .activity-item i {
+        font-size: 24px;
+        margin-top: 5px;
+    }
+    
+    .card {
+        transition: transform 0.2s;
+    }
+    
+    .card:hover {
+        transform: translateY(-2px);
+    }
+</style>
+{% endblock %}

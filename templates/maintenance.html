@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}Maintenance{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col">
+            <h2><i class="bi bi-tools"></i> Maintenance Management</h2>
+            <p class="text-muted">Track and manage maintenance requests</p>
+        </div>
+        <div class="col-auto">
+            <a href="{{ url_for('request_maintenance') }}" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> New Request
+            </a>
+        </div>
+    </div>
+
+    <!-- Status Summary -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm text-center">
+                <div class="card-body">
+                    <i class="bi bi-exclamation-circle display-4 text-danger mb-2"></i>
+                    <h3 class="mb-0">{{ maintenance|selectattr('status', 'equalto', 'Open')|list|length }}</h3>
+                    <p class="text-muted mb-0">Open</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm text-center">
+                <div class="card-body">
+                    <i class="bi bi-hourglass-split display-4 text-warning mb-2"></i>
+                    <h3 class="mb-0">{{ maintenance|selectattr('status', 'equalto', 'In Progress')|list|length }}</h3>
+                    <p class="text-muted mb-0">In Progress</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm text-center">
+                <div class="card-body">
+                    <i class="bi bi-check-circle display-4 text-success mb-2"></i>
+                    <h3 class="mb-0">{{ maintenance|selectattr('status', 'equalto', 'Closed')|list|length }}</h3>
+                    <p class="text-muted mb-0">Closed</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm text-center">
+                <div class="card-body">
+                    <i class="bi bi-currency-dollar display-4 text-info mb-2"></i>
+                    <h3 class="mb-0">KES 45K</h3>
+                    <p class="text-muted mb-0">Total Cost</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Maintenance Table -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Unit</th>
+                            <th>Description</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Cost</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ticket in maintenance %}
+                        <tr>
+                            <td><strong>#{{ ticket.id }}</strong></td>
+                            <td>{{ ticket.unit }}</td>
+                            <td>{{ ticket.description }}</td>
+                            <td>{{ ticket.date }}</td>
+                            <td>
+                                <span class="badge 
+                                    {% if ticket.status == 'Open' %}bg-danger
+                                    {% elif ticket.status == 'In Progress' %}bg-warning text-dark
+                                    {% else %}bg-success{% endif %}">
+                                    {{ ticket.status }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if ticket.cost %}
+                                KES {{ "{:,.0f}".format(ticket.cost) }}
+                                {% else %}
+                                <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <button class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

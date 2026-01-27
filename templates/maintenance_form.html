@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+
+{% block title %}Maintenance Request{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Header -->
+            <div class="mb-4">
+                <h2><i class="bi bi-tools"></i> Submit Maintenance Request</h2>
+                <p class="text-muted">Report an issue that needs attention</p>
+            </div>
+
+            <!-- Request Form -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <form method="POST" enctype="multipart/form-data">
+                        <div class="mb-4">
+                            <label for="category" class="form-label">Issue Category *</label>
+                            <select class="form-select form-select-lg" id="category" name="category" required>
+                                <option value="">Select category...</option>
+                                <option value="plumbing">🚰 Plumbing</option>
+                                <option value="electrical">⚡ Electrical</option>
+                                <option value="structural">🏗️ Structural</option>
+                                <option value="appliance">🔧 Appliance</option>
+                                <option value="hvac">❄️ Heating/Cooling</option>
+                                <option value="security">🔒 Security</option>
+                                <option value="other">📝 Other</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="urgency" class="form-label">Urgency Level *</label>
+                            <div class="btn-group w-100" role="group">
+                                <input type="radio" class="btn-check" name="urgency" id="low" value="low" required>
+                                <label class="btn btn-outline-success" for="low">
+                                    <i class="bi bi-speedometer"></i> Low
+                                </label>
+
+                                <input type="radio" class="btn-check" name="urgency" id="medium" value="medium">
+                                <label class="btn btn-outline-warning" for="medium">
+                                    <i class="bi bi-speedometer2"></i> Medium
+                                </label>
+
+                                <input type="radio" class="btn-check" name="urgency" id="high" value="high">
+                                <label class="btn btn-outline-danger" for="high">
+                                    <i class="bi bi-speedometer3"></i> High
+                                </label>
+
+                                <input type="radio" class="btn-check" name="urgency" id="emergency" value="emergency">
+                                <label class="btn btn-outline-dark" for="emergency">
+                                    <i class="bi bi-exclamation-triangle-fill"></i> Emergency
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="title" class="form-label">Issue Title *</label>
+                            <input type="text" class="form-control form-control-lg" id="title" name="title" 
+                                   placeholder="e.g., Leaking faucet in kitchen" required>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="description" class="form-label">Description *</label>
+                            <textarea class="form-control" id="description" name="description" rows="5" 
+                                      placeholder="Please describe the issue in detail..." required></textarea>
+                            <div class="form-text">
+                                <i class="bi bi-info-circle"></i> Provide as much detail as possible to help us resolve the issue quickly
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="location" class="form-label">Specific Location</label>
+                            <input type="text" class="form-control" id="location" name="location" 
+                                   placeholder="e.g., Master bathroom, near the sink">
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="access" class="form-label">Access Instructions</label>
+                            <textarea class="form-control" id="access" name="access" rows="2" 
+                                      placeholder="Any special instructions for accessing the area?"></textarea>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="images" class="form-label">Upload Photos (Optional)</label>
+                            <input type="file" class="form-control" id="images" name="images" 
+                                   accept="image/*" multiple>
+                            <div class="form-text">
+                                <i class="bi bi-camera"></i> Photos help us understand the issue better (max 5 images, 10MB each)
+                            </div>
+                        </div>
+
+                        <!-- Image Preview -->
+                        <div id="imagePreview" class="mb-4" style="display: none;">
+                            <label class="form-label">Selected Images:</label>
+                            <div class="row g-2" id="previewContainer"></div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="contact_time" class="form-label">Best Time to Contact</label>
+                            <select class="form-select" id="contact_time" name="contact_time">
+                                <option value="">Select preferred time...</option>
+                                <option value="morning">Morning (8AM - 12PM)</option>
+                                <option value="afternoon">Afternoon (12PM - 5PM)</option>
+                                <option value="evening">Evening (5PM - 8PM)</option>
+                                <option value="anytime">Anytime</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-4">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="notify" name="notify" checked>
+                                <label class="form-check-label" for="notify">
+                                    Notify me via SMS/Email about updates on this request
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle"></i> 
+                            <strong>Response Time:</strong> Emergency requests are addressed within 2 hours. 
+                            Regular requests typically receive a response within 24 hours.
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{{ url_for('maintenance') }}" class="btn btn-outline-secondary">
+                                <i class="bi bi-x-circle"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-send"></i> Submit Request
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Help Section -->
+            <div class="card border-0 bg-light mt-4">
+                <div class="card-body">
+                    <h6><i class="bi bi-question-circle"></i> Need Immediate Help?</h6>
+                    <p class="mb-0">For emergencies (fire, flooding, security issues), please call: 
+                        <strong class="text-danger">+254 700 123 456</strong>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Image preview functionality
+    document.getElementById('images').addEventListener('change', function(e) {
+        const previewDiv = document.getElementById('imagePreview');
+        const previewContainer = document.getElementById('previewContainer');
+        previewContainer.innerHTML = '';
+        
+        if (this.files.length > 0) {
+            previewDiv.style.display = 'block';
+            
+            Array.from(this.files).forEach((file, index) => {
+                if (file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        const col = document.createElement('div');
+                        col.className = 'col-6 col-md-3';
+                        col.innerHTML = `
+                            <div class="position-relative">
+                                <img src="${e.target.result}" class="img-thumbnail" alt="Preview ${index + 1}">
+                                <button type="button" class="btn btn-sm btn-danger position-absolute top-0 end-0 m-1" 
+                                        onclick="this.closest('.col-6').remove()">
+                                    <i class="bi bi-x"></i>
+                                </button>
+                            </div>
+                        `;
+                        previewContainer.appendChild(col);
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+        } else {
+            previewDiv.style.display = 'none';
+        }
+    });
+</script>
+{% endblock %}
